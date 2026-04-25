@@ -1,0 +1,285 @@
+﻿<Window x:Class="NetworkOptimizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Network Optimizer Pro" 
+        Height="800" 
+        Width="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5"
+        FontFamily="Segoe UI"
+        ResizeMode="CanResize">
+
+    <Window.Resources>
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#0078D4"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#106EBE"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#6C757D"/>
+        </Style>
+
+        <Style x:Key="SuccessButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#28A745"/>
+        </Style>
+
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+        </Style>
+
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1F1F1F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+
+        <DataTemplate x:Key="DnsComparisonTemplate">
+            <Border Padding="12" Margin="0,0,0,1" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="120"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Provider.Name}" FontWeight="Bold" Foreground="#1F1F1F" FontSize="12"/>
+                        <TextBlock Text="{Binding Provider.PrimaryDns}" Foreground="#999999" FontSize="10" FontFamily="Courier New"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Foreground="#0078D4" FontWeight="Bold" FontSize="12" TextAlignment="Right">
+                            <TextBlock.Text>
+                                <Binding Path="Provider.ResponseTimeMs" StringFormat="F2"/>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Text="ms" Foreground="#0078D4" FontSize="9" TextAlignment="Right"/>
+                        <TextBlock Text="{Binding Provider.ResponseStatus}" Foreground="#999999" FontSize="9" TextAlignment="Right"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Scrollable Content Area -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="20">
+                <StackPanel>
+                    <!-- Header -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Network Optimizer Pro" FontSize="28" FontWeight="Bold" Foreground="#1F1F1F" Margin="0,0,0,5"/>
+                        <TextBlock Text="Monitor and optimize your network performance" FontSize="13" Foreground="#666666" Margin="0,0,0,10"/>
+                        <Border Height="1" Background="#E0E0E0"/>
+                    </StackPanel>
+
+                    <!-- Speed Test Results Card -->
+                    <Border Style="{StaticResource StatCard}" Background="White">
+                        <StackPanel>
+                            <TextBlock Text="Internet Speed Test" FontSize="14" FontWeight="Bold" Foreground="#1F1F1F" Margin="0,0,0,15"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Download Speed" FontSize="11" Foreground="#999999" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="SpeedValue" Text="-- Mbps" FontSize="28" FontWeight="Bold" Foreground="#0078D4"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                                    <TextBlock Text="Test Duration" FontSize="11" Foreground="#999999" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="DurationValue" Text="-- sec" FontSize="18" Foreground="#666666"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border Height="1" Background="#E0E0E0" Margin="0,15,0,15"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Data Downloaded" FontSize="11" Foreground="#999999" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="BytesValue" Text="-- MB" FontSize="14" Foreground="#666666"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                                    <TextBlock Text="Test Time" FontSize="11" Foreground="#999999" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="TestTimeValue" Text="--" FontSize="14" Foreground="#666666"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="▶ Start Speed Test" Style="{StaticResource ModernButton}" Height="40" Margin="0,15,0,0" Click="Speed_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- DNS Management Card -->
+                    <Border Style="{StaticResource StatCard}" Background="White" Margin="0,15,0,0">
+                        <StackPanel>
+                            <TextBlock Text="DNS Management" FontSize="14" FontWeight="Bold" Foreground="#1F1F1F" Margin="0,0,0,12"/>
+                            
+                            <!-- DNS Provider Selection -->
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Select DNS Provider" FontSize="11" Foreground="#999999" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="DnsProviderComboBox" Style="{StaticResource ModernComboBox}" DisplayMemberPath="Name" SelectionChanged="DnsProviderComboBox_SelectionChanged"/>
+                            </StackPanel>
+
+                            <!-- DNS Details -->
+                            <Border Background="#F9F9F9" Padding="12" Margin="0,0,0,12" CornerRadius="4">
+                                <StackPanel>
+                                    <TextBlock Text="Provider Details" FontSize="11" FontWeight="Bold" Foreground="#666666" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="DnsDescription" Text="Select a DNS provider to see details" FontSize="12" Foreground="#999999" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Primary DNS" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                            <TextBlock x:Name="PrimaryDnsValue" Text="--" FontSize="11" Foreground="#1F1F1F" FontFamily="Courier New"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <TextBlock Text="Secondary DNS" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                            <TextBlock x:Name="SecondaryDnsValue" Text="--" FontSize="11" Foreground="#1F1F1F" FontFamily="Courier New"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="#E0E0E0" Margin="0,8,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Response Time" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                            <TextBlock x:Name="DnsResponseTime" Text="-- ms" FontSize="14" FontWeight="Bold" Foreground="#0078D4"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <TextBlock Text="Status" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                            <TextBlock x:Name="DnsStatus" Text="Not tested" FontSize="11" Foreground="#666666"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Action Buttons -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Content="⚡ Test DNS Speed" Style="{StaticResource ModernButton}" Height="40" Grid.Column="0" Margin="0,0,6,0" Click="TestDnsSpeed_Click"/>
+                                <Button Content="✓ Apply DNS" Style="{StaticResource SuccessButton}" Height="40" Grid.Column="1" Margin="6,0,6,0" Click="ApplyDns_Click"/>
+                                <Button Content="🗑 Flush DNS" Style="{StaticResource SecondaryButton}" Height="40" Grid.Column="2" Margin="6,0,0,0" Click="Dns_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- DNS Comparison Card -->
+                    <Border Style="{StaticResource StatCard}" Background="White" Margin="0,15,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <TextBlock Text="DNS Providers Comparison" FontSize="14" FontWeight="Bold" Foreground="#1F1F1F" VerticalAlignment="Center"/>
+                                <Button Content="Test All" Style="{StaticResource ModernButton}" Height="32" Padding="12,6" FontSize="11" Margin="12,0,0,0" Click="TestAllDns_Click"/>
+                            </StackPanel>
+                            <ListBox x:Name="DnsComparisonListBox" Height="200" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" Padding="0" ItemTemplate="{StaticResource DnsComparisonTemplate}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Continuous Monitoring Card -->
+                    <Border Style="{StaticResource StatCard}" Background="White" Margin="0,15,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Real-Time DNS Speed Monitoring" FontSize="14" FontWeight="Bold" Foreground="#1F1F1F" Margin="0,0,0,12"/>
+                            
+                            <Border Margin="0,0,0,12" Background="#F9F9F9" Padding="12" CornerRadius="4">
+                                <StackPanel>
+                                    <TextBlock Text="Selected Provider" FontSize="11" FontWeight="Bold" Foreground="#666666" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="ContinuousMonitoringProvider" Text="None selected" FontSize="13" Foreground="#0078D4" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
+                                <TextBlock Text="Test Interval (seconds):" FontSize="11" Foreground="#999999" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TestIntervalInput" Width="60" Height="32" FontSize="12" Padding="8" Text="2"/>
+                            </StackPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="StartContinuousButton" Content="▶ Start Monitoring" Style="{StaticResource SuccessButton}" Height="40" Grid.Column="0" Margin="0,0,6,0" Click="StartContinuousMonitoring_Click"/>
+                                <Button x:Name="StopContinuousButton" Content="⏹ Stop Monitoring" Style="{StaticResource SecondaryButton}" Height="40" Grid.Column="1" Margin="6,0,0,0" Click="StopContinuousMonitoring_Click" IsEnabled="False"/>
+                            </Grid>
+
+                            <Border Height="1" Background="#E0E0E0" Margin="0,12,0,12"/>
+
+                            <Border Background="#F0F8FF" Padding="12" CornerRadius="4" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Current Response Time" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                        <TextBlock x:Name="MonitoringResponseTime" Text="-- ms" FontSize="18" FontWeight="Bold" Foreground="#0078D4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock Text="Status" FontSize="10" Foreground="#999999" Margin="0,0,0,3"/>
+                                        <TextBlock x:Name="MonitoringStatusIndicator" Text="Idle" FontSize="14" FontWeight="Bold" Foreground="#28A745"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock x:Name="MonitoringStats" Text="Statistics: None yet" FontSize="11" Foreground="#666666" TextAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Network Reset Card -->
+                    <Border Style="{StaticResource StatCard}" Background="White" Margin="0,15,0,20">
+                        <StackPanel>
+                            <TextBlock Text="Advanced Tools" FontSize="14" FontWeight="Bold" Foreground="#1F1F1F" Margin="0,0,0,12"/>
+                            <Button Content="Reset Network Settings" Style="{StaticResource SecondaryButton}" Height="40" Click="Reset_Click"/>
+                            <TextBlock Text="Restart your computer after reset" FontSize="11" Foreground="#FF9800" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Fixed Footer with Status Message -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="20,12">
+            <TextBlock x:Name="StatusText" FontSize="12" Foreground="#666666" TextAlignment="Center" TextWrapping="Wrap"/>
+        </Border>
+    </Grid>
+</Window>
